@@ -1,10 +1,10 @@
 package dev.areamaterials;
 
 import fi.dy.masa.litematica.tool.ToolMode;
-import net.minecraft.Bootstrap;
+import net.minecraft.server.Bootstrap;
 import net.minecraft.SharedConstants;
-import net.minecraft.entity.player.PlayerAbilities;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.world.entity.player.Abilities;
+import net.minecraft.world.entity.player.Player;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -17,8 +17,8 @@ import static org.mockito.Mockito.*;
 
 class AreaToolModeTest {
     @BeforeAll static void bootstrap() {
-        SharedConstants.createGameVersion();
-        Bootstrap.initialize();
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
     }
 
     @Test void appendsTheTenthModeAndPreservesTheOriginalNine() {
@@ -32,7 +32,7 @@ class AreaToolModeTest {
     }
 
     @Test void isReachableInBothDirectionsAndWrapsToTheFirstMode() {
-        PlayerEntity player = player(true);
+        Player player = player(true);
         assertSame(AreaToolMode.get(), ToolMode.REBUILD.cycle(player, true));
         assertSame(AreaToolMode.get(), ToolMode.AREA_SELECTION.cycle(player, false));
         assertSame(ToolMode.AREA_SELECTION, AreaToolMode.get().cycle(player, true));
@@ -56,7 +56,7 @@ class AreaToolModeTest {
         assertSame(AreaToolMode.get(), Enum.valueOf(ToolMode.class, "AREA_MATERIALS"));
     }
 
-    private Set<ToolMode> cycle(PlayerEntity player, boolean forward) {
+    private Set<ToolMode> cycle(Player player, boolean forward) {
         Set<ToolMode> modes = new LinkedHashSet<>();
         ToolMode mode = ToolMode.AREA_SELECTION;
         do {
@@ -67,10 +67,10 @@ class AreaToolModeTest {
         return modes;
     }
 
-    private PlayerEntity player(boolean creative) {
-        PlayerAbilities abilities = new PlayerAbilities();
-        abilities.creativeMode = creative;
-        PlayerEntity player = mock(PlayerEntity.class);
+    private Player player(boolean creative) {
+        Abilities abilities = new Abilities();
+        abilities.instabuild = creative;
+        Player player = mock(Player.class);
         when(player.getAbilities()).thenReturn(abilities);
         return player;
     }

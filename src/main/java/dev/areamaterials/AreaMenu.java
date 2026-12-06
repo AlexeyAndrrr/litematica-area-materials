@@ -32,11 +32,11 @@ public final class AreaMenu extends GuiBase {
         button(x, y + 148, buttonWidth, "area_materials.back", () -> GuiBase.openGui(this.getParent()));
         // Useful for selecting an internal corner in empty space.
         button(x + buttonWidth + 8, y + 18, 82, "area_materials.here1", () -> {
-            if (this.mc.player != null) AreaMaterialsClient.setCorner(placement, this.mc.player.getBlockPos(), true);
+            if (this.mc.player != null) AreaMaterialsClient.setCorner(placement, this.mc.player.blockPosition(), true);
             initGui();
         });
         button(x + buttonWidth + 8, y + 42, 82, "area_materials.here2", () -> {
-            if (this.mc.player != null) AreaMaterialsClient.setCorner(placement, this.mc.player.getBlockPos(), false);
+            if (this.mc.player != null) AreaMaterialsClient.setCorner(placement, this.mc.player.blockPosition(), false);
             initGui();
         });
         this.addLabel(x, y + 178, -1, 12, 0xFFBBBBBB, StringUtils.translate("area_materials.help1"));
@@ -47,7 +47,7 @@ public final class AreaMenu extends GuiBase {
         return this.addButton(new ButtonGeneric(x, y, width, 20, StringUtils.translate(key)), (b, mouseButton) -> action.run());
     }
 
-    public static String format(net.minecraft.util.math.BlockPos pos) {
+    public static String format(net.minecraft.core.BlockPos pos) {
         return pos == null ? "—" : pos.getX() + ", " + pos.getY() + ", " + pos.getZ();
     }
 }

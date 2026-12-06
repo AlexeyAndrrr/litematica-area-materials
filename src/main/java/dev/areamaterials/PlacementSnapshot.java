@@ -4,11 +4,11 @@ import fi.dy.masa.litematica.schematic.container.LitematicaBlockStateContainer;
 import fi.dy.masa.litematica.schematic.placement.SchematicPlacement;
 import fi.dy.masa.litematica.schematic.placement.SubRegionPlacement;
 import fi.dy.masa.litematica.util.PositionUtils;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.util.BlockMirror;
-import net.minecraft.util.BlockRotation;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.core.BlockPos;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,17 +27,17 @@ public record PlacementSnapshot(List<Region> regions, String layout) {
             var container = schematic.getSubRegionContainer(name);
             if (sub == null || size == null || container == null) continue;
             BlockPos offset = PositionUtils.getTransformedBlockPos(sub.getPos(), placement.getMirror(), placement.getRotation())
-                    .add(placement.getOrigin());
+                    .offset(placement.getOrigin());
             BlockPos minOffset = new BlockPos(Math.min(0, size.getX() + 1), Math.min(0, size.getY() + 1), Math.min(0, size.getZ() + 1));
             var box = boxes.get(name);
-            BlockMirror subStateMirror = sub.getMirror();
-            if (subStateMirror != BlockMirror.NONE && (placement.getRotation() == BlockRotation.CLOCKWISE_90
-                    || placement.getRotation() == BlockRotation.COUNTERCLOCKWISE_90)) {
-                subStateMirror = subStateMirror == BlockMirror.FRONT_BACK ? BlockMirror.LEFT_RIGHT : BlockMirror.FRONT_BACK;
+            Mirror subStateMirror = sub.getMirror();
+            if (subStateMirror != Mirror.NONE && (placement.getRotation() == Rotation.CLOCKWISE_90
+                    || placement.getRotation() == Rotation.COUNTERCLOCKWISE_90)) {
+                subStateMirror = subStateMirror == Mirror.FRONT_BACK ? Mirror.LEFT_RIGHT : Mirror.FRONT_BACK;
             }
             regions.add(new Region(bounds(box.getPos1(), box.getPos2()), offset, minOffset, container,
                     placement.getMirror(), placement.getRotation(), sub.getMirror(), sub.getRotation(),
-                    subStateMirror, placement.getRotation().rotate(sub.getRotation())));
+                    subStateMirror, placement.getRotation().getRotated(sub.getRotation())));
             layout.append(name).append(sub.getPos()).append(sub.getMirror()).append(sub.getRotation()).append(size);
         }
         return new PlacementSnapshot(List.copyOf(regions), layout.toString());
@@ -53,9 +53,9 @@ public record PlacementSnapshot(List<Region> regions, String layout) {
             Region region = regions.get(i);
             if (!region.bounds.contains(worldPos.getX(), worldPos.getY(), worldPos.getZ())) continue;
             BlockState state = region.stateAt(worldPos);
-            if (!state.isAir() && !state.isOf(Blocks.STRUCTURE_VOID)) return state;
+            if (!state.isAir() && !state.is(Blocks.STRUCTURE_VOID)) return state;
         }
-        return Blocks.AIR.getDefaultState();
+        return Blocks.AIR.defaultBlockState();
     }
 
     public List<IntBox> clippedBoxes(IntBox selection, int bottomY, int topY) {
@@ -71,15 +71,15 @@ public record PlacementSnapshot(List<Region> regions, String layout) {
     }
 
     public record Region(IntBox bounds, BlockPos worldOrigin, BlockPos minOffset,
-                         LitematicaBlockStateContainer container, BlockMirror mainMirror, BlockRotation mainRotation,
-                         BlockMirror subMirror, BlockRotation subRotation, BlockMirror subStateMirror,
-                         BlockRotation combinedRotation) {
+                         LitematicaBlockStateContainer container, Mirror mainMirror, Rotation mainRotation,
+                         Mirror subMirror, Rotation subRotation, Mirror subStateMirror,
+                         Rotation combinedRotation) {
         public BlockState stateAt(BlockPos worldPos) {
             BlockPos local = PositionUtils.getReverseTransformedBlockPos(worldPos.subtract(worldOrigin), subMirror, subRotation);
             local = PositionUtils.getReverseTransformedBlockPos(local, mainMirror, mainRotation).subtract(minOffset);
             var size = container.getSize();
             if (local.getX() < 0 || local.getY() < 0 || local.getZ() < 0 || local.getX() >= size.getX()
-                    || local.getY() >= size.getY() || local.getZ() >= size.getZ()) return Blocks.AIR.getDefaultState();
+                    || local.getY() >= size.getY() || local.getZ() >= size.getZ()) return Blocks.AIR.defaultBlockState();
             BlockState state = container.get(local.getX(), local.getY(), local.getZ());
             return state.mirror(mainMirror).mirror(subStateMirror).rotate(combinedRotation);
         }

@@ -1,7 +1,7 @@
 {
   "required": true,
   "package": "dev.areamaterials.mixin",
-  "compatibilityLevel": "JAVA_21",
-  "client": ["ToolModeMixin", "GuiBaseAccessor", "PlacementGuiMixin", "ToolCallbackMixin", "InputHandlerMixin", "AxeItemAccessor", "SchematicOverlayMixin"],
+  "compatibilityLevel": "JAVA_25",
+  "client": ["ToolModeMixin", "GuiBaseAccessor", "PlacementGuiMixin", "ToolCallbackMixin", "InputHandlerMixin", "SchematicOverlayMixin"],
   "injectors": { "defaultRequire": 1 }
 }

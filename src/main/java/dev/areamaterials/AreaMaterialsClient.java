@@ -11,14 +11,15 @@ import fi.dy.masa.malilib.event.InitializationHandler;
 import fi.dy.masa.malilib.event.RenderEventHandler;
 import fi.dy.masa.malilib.event.TickHandler;
 import fi.dy.masa.malilib.gui.GuiBase;
+import fi.dy.masa.malilib.util.GuiUtils;
 import fi.dy.masa.malilib.hotkeys.IKeybind;
 import net.fabricmc.api.ClientModInitializer;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.text.Text;
-import net.minecraft.util.hit.HitResult;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.core.BlockPos;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,13 +29,13 @@ import java.util.WeakHashMap;
 public final class AreaMaterialsClient implements ClientModInitializer {
     private static final Map<SchematicPlacement, Selection> SELECTIONS = new WeakHashMap<>();
     private static final List<AreaMaterialList> JOBS = new ArrayList<>();
-    private static ClientWorld currentWorld;
+    private static ClientLevel currentWorld;
 
     @Override public void onInitializeClient() {
         InitializationHandler.getInstance().registerInitializationHandler(() -> {
             AreaRenderer renderer = new AreaRenderer();
             RenderEventHandler.getInstance().registerWorldLastRenderer(renderer);
-            RenderEventHandler.getInstance().registerGameOverlayRenderer(renderer);
+            RenderEventHandler.getInstance().registerInGameGuiRenderer(renderer);
             TickHandler.getInstance().registerClientTickHandler(AreaMaterialsClient::tick);
         });
     }
@@ -61,14 +62,14 @@ public final class AreaMaterialsClient implements ClientModInitializer {
     }
 
     public static boolean toolActive() {
-        MinecraftClient mc = MinecraftClient.getInstance();
-        return selectionModeActive() && mc.world != null && mc.player != null && mc.currentScreen == null
+        Minecraft mc = Minecraft.getInstance();
+        return selectionModeActive() && mc.level != null && mc.player != null && GuiUtils.getCurrentScreen() == null
                 && Configs.Generic.TOOL_ITEM_ENABLED.getBooleanValue() && Configs.Visuals.ENABLE_RENDERING.getBooleanValue()
                 && EntityUtils.hasToolItem(mc.player);
     }
 
     public static boolean handleToolKey(IKeybind key) {
-        MinecraftClient mc = MinecraftClient.getInstance();
+        Minecraft mc = Minecraft.getInstance();
         if (selectionModeActive() && mc.player != null && EntityUtils.hasToolItem(mc.player)
                 && (key == Hotkeys.PICK_BLOCK_FIRST.getKeybind() || key == Hotkeys.PICK_BLOCK_LAST.getKeybind())) return true;
         if (!toolActive()) return false;
@@ -101,7 +102,7 @@ public final class AreaMaterialsClient implements ClientModInitializer {
             return;
         }
         Selection selection = selection(placement);
-        if (first) selection.first = pos.toImmutable(); else selection.second = pos.toImmutable();
+        if (first) selection.first = pos.immutable(); else selection.second = pos.immutable();
         message("area_materials.corner", first ? 1 : 2, pos.getX(), pos.getY(), pos.getZ());
     }
 
@@ -132,9 +133,9 @@ public final class AreaMaterialsClient implements ClientModInitializer {
         JOBS.add(list);
     }
 
-    private static void tick(MinecraftClient mc) {
-        if (currentWorld != mc.world) {
-            currentWorld = mc.world;
+    private static void tick(Minecraft mc) {
+        if (currentWorld != mc.level) {
+            currentWorld = mc.level;
             SELECTIONS.clear();
             JOBS.clear();
         }
@@ -145,8 +146,8 @@ public final class AreaMaterialsClient implements ClientModInitializer {
     public static String progress() { return JOBS.isEmpty() ? "" : JOBS.getFirst().progress(); }
 
     public static void message(String key, Object... args) {
-        var player = MinecraftClient.getInstance().player;
-        if (player != null) player.sendMessage(Text.translatable(key, args), true);
+        var player = Minecraft.getInstance().player;
+        if (player != null) player.sendOverlayMessage(Component.translatable(key, args));
     }
 
     public static final class Selection {

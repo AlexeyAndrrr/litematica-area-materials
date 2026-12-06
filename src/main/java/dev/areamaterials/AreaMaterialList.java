@@ -7,10 +7,10 @@ import fi.dy.masa.litematica.materials.MaterialListUtils;
 import fi.dy.masa.litematica.schematic.placement.SchematicPlacement;
 import fi.dy.masa.malilib.util.StringUtils;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-import net.minecraft.block.BlockState;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
 
 import java.util.List;
 
@@ -35,15 +35,15 @@ public final class AreaMaterialList extends MaterialListBase {
     }
 
     @Override public void reCreateMaterialList() {
-        MinecraftClient mc = MinecraftClient.getInstance();
-        if (mc.world == null || mc.player == null) return;
-        job = new CountJob(PlacementSnapshot.capture(placement), mc.world);
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) return;
+        job = new CountJob(PlacementSnapshot.capture(placement), mc.level);
         AreaMaterialsClient.queue(this);
     }
 
-    public boolean tick(MinecraftClient mc) {
+    public boolean tick(Minecraft mc) {
         if (job == null) return true;
-        if (mc.world != job.world || mc.player == null || !placement.isEnabled()
+        if (mc.level != job.world || mc.player == null || !placement.isEnabled()
                 || !DataManager.getSchematicPlacementManager().getAllSchematicsPlacements().contains(placement)) {
             job = null;
             return true;
@@ -54,7 +54,8 @@ public final class AreaMaterialList extends MaterialListBase {
             return true;
         }
         if (!job.step()) return false;
-        setMaterialListEntries(MaterialListUtils.getMaterialList(job.total, job.missing, job.mismatch, mc.player));
+        setMaterialListEntries(MaterialListUtils.getMaterialList(job.total, job.missing, job.mismatch,
+                new Object2IntOpenHashMap<>(), new Object2IntOpenHashMap<>(), new Object2IntOpenHashMap<>(), mc.player));
         job = null;
         AreaMaterialsClient.message("area_materials.complete");
         return true;
@@ -69,7 +70,7 @@ public final class AreaMaterialList extends MaterialListBase {
     private final class CountJob {
         final PlacementSnapshot snapshot;
         final VisibleMaterialFilter visibility;
-        final ClientWorld world;
+        final ClientLevel world;
         final List<IntBox> boxes;
         final Object2IntOpenHashMap<BlockState> total = new Object2IntOpenHashMap<>();
         final Object2IntOpenHashMap<BlockState> missing = new Object2IntOpenHashMap<>();
@@ -79,13 +80,13 @@ public final class AreaMaterialList extends MaterialListBase {
         int boxIndex, x, y, z;
         long done;
         boolean waiting;
-        final BlockPos.Mutable pos = new BlockPos.Mutable();
+        final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 
-        CountJob(PlacementSnapshot snapshot, ClientWorld world) {
+        CountJob(PlacementSnapshot snapshot, ClientLevel world) {
             this.snapshot = snapshot;
             visibility = new VisibleMaterialFilter(snapshot);
             this.world = world;
-            boxes = snapshot.clippedBoxes(bounds, world.getBottomY(), world.getBottomY() + world.getHeight());
+            boxes = snapshot.clippedBoxes(bounds, world.getMinY(), world.getMinY() + world.getHeight());
             size = boxes.stream().mapToLong(IntBox::volume).sum();
             resetCursor();
         }
@@ -103,7 +104,7 @@ public final class AreaMaterialList extends MaterialListBase {
             long deadline = System.nanoTime() + 3_000_000L;
             int budget = 8192;
             while (boxIndex < boxes.size() && budget-- > 0 && System.nanoTime() < deadline) {
-                if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) { waiting = true; return false; }
+                if (!world.getChunkSource().hasChunk(x >> 4, z >> 4)) { waiting = true; return false; }
                 pos.set(x, y, z);
                 BlockState expected = snapshot.stateAt(pos);
                 if (!expected.isAir() && (!visibleOnly || visibility.isVisible(expected, pos))) {

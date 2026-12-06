@@ -1,22 +1,22 @@
 # Litematica Area Materials
 
-Select a cuboid inside a placed schematic using Litematica tool mode **10/10** and open its native material list, with an optional visible-surface filter. Related copper and stripped-wood variants use Litematica's wrong-state overlay. **Minecraft 1.21.11 / Fabric**, client-side.
+Select a cuboid inside a placed schematic using Litematica tool mode **10/10** and open its native material list, with an optional visible-surface filter. Related copper and stripped-wood variants use Litematica's wrong-state overlay. **Minecraft 26.3 / Fabric**, client-side.
 
-[Скачать JAR 1.4.0](https://github.com/AlexeyAndrrr/litematica-area-materials/releases/tag/v1.4.0) · [Modrinth](https://modrinth.com/mod/litematica-area-materials) · [Сообщить об ошибке](https://github.com/AlexeyAndrrr/litematica-area-materials/issues)
+[Скачать JAR 1.5.0](https://github.com/AlexeyAndrrr/litematica-area-materials/releases/tag/v1.5.0) · [Modrinth](https://modrinth.com/mod/litematica-area-materials) · [Сообщить об ошибке](https://github.com/AlexeyAndrrr/litematica-area-materials/issues)
 
-Клиентское дополнение для **Minecraft 1.21.11 / Fabric**. Позволяет выделить прямоугольную область внутри размещённой схемы и открыть стандартный список материалов Litematica только для этой области.
+Клиентское дополнение для **Minecraft 26.3 / Fabric**. Позволяет выделить прямоугольную область внутри размещённой схемы и открыть стандартный список материалов Litematica только для этой области.
 
-Предыдущая сборка для **Minecraft 1.21.1** доступна в [релизе 1.1.0](https://github.com/AlexeyAndrrr/litematica-area-materials/releases/tag/v1.1.0).
+Предыдущие сборки: [Minecraft 1.21.11 — версия 1.4.0](https://github.com/AlexeyAndrrr/litematica-area-materials/releases/tag/v1.4.0), [Minecraft 1.21.1 — версия 1.1.0](https://github.com/AlexeyAndrrr/litematica-area-materials/releases/tag/v1.1.0).
 
 ## Установка
 
 В папке `mods` должны находиться:
 
-- `litematica-area-materials-1.21.11-1.4.0.jar`;
-- [Litematica 0.26.16](https://modrinth.com/mod/litematica/version/mengBR9D);
-- [MaLiLib 0.27.20](https://modrinth.com/mod/malilib/version/loabWpyU).
+- `litematica-area-materials-26.3-1.5.0.jar`;
+- [Litematica 0.29.2](https://modrinth.com/mod/litematica/version/wY6SgUwn);
+- [MaLiLib 0.30.3](https://modrinth.com/mod/malilib/version/231JjEDd).
 
-Нужны Fabric Loader 0.20.1 или новее и Java 21 или новее. Fabric API этому дополнению не требуется. На сервер устанавливать дополнение не нужно. Версии Litematica и MaLiLib зафиксированы намеренно: дополнение встраивается в их внутренние меню и обработчики.
+Нужны Fabric Loader 0.20.1 или новее и Java 25 или новее. Fabric API этому дополнению не требуется. На сервер устанавливать дополнение не нужно. Версии Litematica и MaLiLib зафиксированы намеренно: дополнение встраивается в их внутренние меню и обработчики.
 
 ## Использование
 
@@ -64,7 +64,7 @@ Select a cuboid inside a placed schematic using Litematica tool mode **10/10** a
 Поддерживаются:
 
 - **Все медные блоки из таблиц окисления и вощения Minecraft**: стадии окисления, вощёные и невощёные варианты. Форма сохраняется: блок сравнивается с блоком, плита с плитой, ступеньки со ступеньками; также учитываются остальные медные формы, перечисленные в игре.
-- **Древесина с корой и без коры** из таблицы обработки топором Minecraft: брёвна, древесина, стебли, гифы и бамбуковые блоки. Порода и форма сохраняются; дуб не объединяется с берёзой, бревно — с блоком древесины.
+- **Древесина с корой и без коры** по парам обработки топором Minecraft 26.3: брёвна, древесина, стебли, гифы и бамбуковые блоки, включая тополь. Порода и форма сохраняются; дуб не объединяется с берёзой, бревно — с блоком древесины.
 
 Например, окисленный медный блок вместо обычного медного блока и очищенное дубовое бревно вместо дубового бревна получают подсветку неверного состояния. Медная плита вместо ступеньки обрабатывается обычными правилами Litematica. Отличия направления, половины и других состояний также остаются видимыми.
 
@@ -81,7 +81,7 @@ Select a cuboid inside a placed schematic using Litematica tool mode **10/10** a
 
 ## Сборка
 
-Установи JDK 21 и выполни:
+Установи JDK 25 и выполни:
 
 ```sh
 ./gradlew build
@@ -93,27 +93,27 @@ Windows:
 gradlew.bat build
 ```
 
-Результат: `build/libs/litematica-area-materials-1.21.11-1.4.0.jar`. Не устанавливай `-sources.jar` как мод.
+Результат: `build/libs/litematica-area-materials-26.3-1.5.0.jar`. Не устанавливай `-sources.jar` как мод.
 
 Тесты запускаются командой `./gradlew test` через Fabric Loader JUnit. Они проверяют включённые границы, пересечения и исключение повторного подсчёта, сочетания поворотов и отражений, отрицательные размеры частей, обрезку по высоте мира применение mixin-вставок к классам Litematica, десятый режим в общем списке, циклическое переключение в обе стороны и доступность в выживании.
 
-## Статус сборки 1.4.0
+## Статус сборки 1.5.0
 
-Minecraft 1.21.11 с Litematica 0.26.16 и MaLiLib 0.27.20; доступны список видимых материалов области и подсветка родственных медных/древесных вариантов. По просьбе владельца автоматические тесты и запуск игры для этой версии не выполнялись. Выпуск отмечен как предварительный. Тесты предыдущей версии в репозитории сохранены.
+Порт для Minecraft 26.3, Java 25, Litematica 0.29.2 и MaLiLib 0.30.3. Обновлены имена классов Minecraft, обработчики отрисовки MaLiLib и вызов списка материалов Litematica; доступны список видимых материалов области и подсветка родственных медных/древесных вариантов. По просьбе владельца автоматические тесты и запуск игры для этой версии не выполнялись. Выпуск отмечен как предварительный. Тесты предыдущей версии в репозитории сохранены.
 
 ## Исходные проекты
 
 Дополнение независимо от Litematica; зависимости в JAR не включены.
 
-- [Litematica — код ветки 1.21](https://github.com/sakura-ryoko/litematica/tree/LTS/1.21), masa и Sakura-Ryoko.
-- [MaLiLib — код ветки 1.21](https://github.com/sakura-ryoko/malilib/tree/LTS/1.21).
+- [Litematica — код ветки 26.3](https://github.com/sakura-ryoko/litematica/tree/26.3), masa и Sakura-Ryoko.
+- [MaLiLib — код ветки 26.3](https://github.com/sakura-ryoko/malilib/tree/26.3).
 - [Fabric Loader JUnit](https://docs.fabricmc.net/develop/automatic-testing).
 
 Собственный код дополнения распространяется под MIT, см. `LICENSE`.
 
 ## Скриншоты
 
-Снимки ниже сделаны в предыдущей версии **1.1.0 для Minecraft 1.21.1** и показывают назначение интерфейса. Они не показывают кнопку видимых материалов и новую подсветку вариантов. Новые снимки и игровая проверка версии 1.4.0 не выполнялись.
+Снимки ниже сделаны в предыдущей версии **1.1.0 для Minecraft 1.21.1** и показывают назначение интерфейса. Они не показывают кнопку видимых материалов и новую подсветку вариантов. Новые снимки и игровая проверка версии 1.5.0 не выполнялись.
 
 Режим палки №10 и выделение стены:
 
@@ -127,4 +127,4 @@ Minecraft 1.21.11 с Litematica 0.26.16 и MaLiLib 0.27.20; доступны с�
 
 ## Использование ИИ
 
-Код дополнения, тесты, переводы и текст страницы преимущественно созданы с помощью OpenAI Codex по требованиям владельца проекта. Скриншоты сделаны в настоящем Minecraft 1.21.1 с установленным JAR 1.1.0; версия 1.4.0 в игре не проверялась. Сгенерированные ИИ изображения не используются.
+Код дополнения, тесты, переводы и текст страницы преимущественно созданы с помощью OpenAI Codex по требованиям владельца проекта. Скриншоты сделаны в настоящем Minecraft 1.21.1 с установленным JAR 1.1.0; версия 1.5.0 в игре не проверялась. Сгенерированные ИИ изображения не используются.
